@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scamshield-v6';
+const CACHE_NAME = 'scamshield-v7';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './config.js'];
 
 self.addEventListener('install', event => {
