@@ -96,4 +96,48 @@ document.getElementById('authClose').onclick=function(){document.getElementById(
 function installGuide(){var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),android=/android/i.test(ua);var data=ios?[['1. Открой Safari','Сайт нужно открыть в Safari.'],['2. Нажми «Поделиться»','Кнопка находится в нижней панели.'],['3. Выбери «На экран Домой»','Нажми «Добавить».']]:[['1. Открой меню браузера','В Chrome нажми три точки.'],['2. Выбери установку','«Установить приложение» или «Добавить на главный экран».'],['3. Подтверди','Иконка ScamShield появится среди приложений.']];document.getElementById('installIntro').textContent=ios?'Инструкция для iPhone:':android?'Инструкция для Android:':'Установи ScamShield на телефон:';document.getElementById('installSteps').innerHTML=data.map(function(x){return '<p><b>'+x[0]+'</b><br>'+x[1]+'</p>'}).join('');document.getElementById('installDone').onclick=function(){document.getElementById('installOverlay').classList.add('hidden');openWelcome()}}
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
 if(!sessionStorage.getItem('scamshield_install_seen')){sessionStorage.setItem('scamshield_install_seen','1');installGuide()}else openWelcome();
+</script><script>
+/* Optional AI endpoint: set this to the deployed Cloudflare Worker URL. */
+const SCAMSHIELD_AI_ENDPOINT = "";
+const checkButton = document.getElementById('check');
+checkButton.addEventListener('click', async function(event) {
+  if (!SCAMSHIELD_AI_ENDPOINT) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const value = document.getElementById('entry').value.trim();
+  if (!value) return;
+  checkButton.disabled = true;
+  checkButton.textContent = 'Нейросеть анализирует…';
+  try {
+    const local = type === 'message' ? analyzeMessage(value) : type === 'link' ? analyzeLink(value) : analyzePhone(value);
+    const response = await fetch(SCAMSHIELD_AI_ENDPOINT.replace(/\/$/, '') + '/analyze', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({type, text:value})
+    });
+    if (!response.ok) throw new Error('AI endpoint returned ' + response.status);
+    const ai = await response.json();
+    const merged = [...(Array.isArray(ai.findings) ? ai.findings : []), ...local.f];
+    const unique = [];
+    const seen = new Set();
+    merged.forEach(item => { const key=String(item.title || item.n || '').toLowerCase(); if(key && !seen.has(key)){seen.add(key);unique.push({n:item.title||item.n,d:item.why||item.d||'',severity:item.severity||'Контекстный',action:item.action||''});} });
+    const critical = unique.filter(x=>['Критический','Высокий','Средний'].includes(x.severity));
+    const scoreValue = Math.min(98, unique.reduce((sum,x)=>sum+({'Критический':35,'Высокий':22,'Средний':12,'Контекстный':5,'Информационный':0}[x.severity]||0),0));
+    const score = document.getElementById('score');
+    score.textContent = String(critical.length);
+    score.className = 'score ' + (scoreValue>=45?'high':scoreValue<15?'low':'');
+    document.getElementById('resultTitle').textContent = scoreValue>=45?'Обнаружена вероятная угроза':scoreValue>=15?'Есть подозрительные признаки':'Угроз не обнаружено';
+    document.getElementById('resultDesc').textContent = critical.length ? 'Найдено тревожных признаков: '+critical.length+'. Уровень риска: '+(scoreValue>=45?'высокий':'повышенный')+'.' : 'Нейросеть и локальные правила не обнаружили выраженных признаков угрозы. Это не гарантия безопасности.';
+    document.getElementById('findings').innerHTML = unique.map(x=>'<div class="finding"><div class="findingicon">!</div><div><strong>'+escapeHtml(x.n)+'</strong><p>'+escapeHtml(x.d)+'</p><small>'+escapeHtml(x.severity)+' · '+escapeHtml(x.action)+'</small></div></div>').join('');
+    document.getElementById('recommend').innerHTML = '<b>Что делать дальше</b>'+(critical.length?'Не отвечай, не переходи по ссылкам и не сообщай коды. Проверь отправителя через официальный канал.':'Не передавай секретные данные и проверяй неожиданные просьбы независимо.');
+    document.getElementById('result').classList.add('show');
+    document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+  } catch(error) {
+    checkButton.textContent='AI недоступен. Повторить локальную проверку';
+    checkButton.disabled=false;
+    setTimeout(()=>{checkButton.textContent='Проверить на угрозы →';},2500);
+    return;
+  }
+  checkButton.disabled=false;
+  checkButton.textContent='Проверить на угрозы →';
+}, true);
 </script></body></html>
