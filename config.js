@@ -1,5 +1,7 @@
-// Public configuration for the ScamShield PWA.
-// Paste your deployed Cloudflare Worker base URL here, without a trailing slash.
-// Example: https://scamshield-ai.YOUR-SUBDOMAIN.workers.dev
-// Never put API keys or secrets in this file.
-window.SCAMSHIELD_CONFIG = { AI_API_URL: "" };
+// Public browser configuration. Supabase anon/publishable key is intended for client use.
+// Never put service_role keys, database passwords or AI provider secrets here.
+window.SCAMSHIELD_CONFIG = {
+  AI_API_URL: "",
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: ""
+};
