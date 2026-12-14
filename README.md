@@ -1,41 +1,31 @@
 # ScamShield
 
-ScamShield is a Russian-language prototype for checking suspicious messages, URLs, and phone-number formats.
+ScamShield is a Russian-language, mobile-first helper for spotting common signs of scams in pasted messages, URLs and phone numbers.
 
-## Current prototype
+## Current free version
 
-- Responsive dark interface with a new shield identity.
-- Message, URL, and phone tabs.
-- Rule-based checks with human-readable explanations and safety recommendations.
-- Result circle shows the count of threat-level findings, not a confusing score fraction.
-- Distinguishes "no threat indicators found" from "confirmed safe". A clean result is not a safety guarantee.
-- PWA manifest, service worker, and install guidance for iPhone and Android.
-- Welcome screen for visitors who have not signed in. Guest access is session-only.
-- Optional Cloudflare Workers AI backend source in `worker/`.
+- One unified input: paste a message, one URL, one phone number, or a mixture. The browser detects URLs and telephone-number-like strings automatically.
+- A redesigned responsive interface with a transparent shield mark, first-visit install guidance and a welcome screen explaining the product.
+- A local rule-based analyzer with explanations, severity labels, recommended actions and a unique finding count. Repeated rules do not inflate the count.
+- A URL by itself or a phone number by itself is not treated as proof of fraud. They are shown as context where relevant.
+- The content is analyzed in the browser and is not sent to a server.
+- PWA manifest and service worker with a versioned cache.
+- Sample messages are included for quick manual testing.
 
-## Important: what is and is not live
+## Important limitations
 
-The static website currently runs the deterministic browser checks. The AI Worker source is prepared but is **not deployed or connected yet**. To activate AI analysis, deploy the Worker in `worker/` and set `SCAMSHIELD_AI_ENDPOINT` in the final script block of `index.html` to the deployed Worker URL.
+- **No neural network is connected in this version.** The analyzer uses local heuristics and can produce false positives or miss new scam patterns.
+- There is no live phishing/domain reputation feed, no phone-number complaint database and no verification of the sender's identity.
+- The result is not a guarantee that a message, website or number is safe or fraudulent.
+- No registration, cloud history, account synchronization or subscription billing is implemented. The welcome screen does not pretend otherwise.
 
-Authentication is also **not connected**. The current account window is an honest placeholder, not a working registration/login system. Do not use it to imply that accounts or cloud history exist.
+## Next development stage
 
-## AI deployment
+1. Add automated test cases for common fraud patterns and benign messages.
+2. Evaluate a free AI inference option and deploy a server-side endpoint without exposing credentials in the browser.
+3. Add live URL and phone reputation sources with clear source/date disclosure.
+4. Only then consider accounts, user-controlled data deletion and subscriptions.
 
-See [worker/README.md](worker/README.md). The Worker uses the Cloudflare Workers AI binding and does not expose a model API key in browser code. Before public launch, restrict CORS to the actual website origin, add rate limiting and abuse controls, and publish a clear privacy notice.
+## PWA deployment
 
-## Current limitations
-
-- No real account system, cloud history, or subscription billing.
-- Phone numbers are not checked against a live reputation/complaint database.
-- Links are not checked against live phishing feeds, DNS, redirects, or certificate reputation.
-- AI is inactive until the Worker is deployed and configured.
-- The result is an aid, not a guarantee that a message, URL, or number is safe or fraudulent.
-- Do not send passwords, SMS codes, full card details, or other highly sensitive information to a prototype.
-
-## Roadmap
-
-1. Deploy and test the AI Worker.
-2. Connect real authentication and user-controlled data deletion.
-3. Add live URL/phone threat-intelligence sources.
-4. Add tests for false positives and false negatives.
-5. Add subscription billing only after the backend, privacy model, and account flows are ready.
+The site is static and can be hosted with GitHub Pages. For install prompts to work, serve the site over HTTPS. On iPhone, use Safari's Share menu and "Add to Home Screen"; on Android, use the browser's install or add-to-home-screen command.
