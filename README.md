@@ -1,31 +1,40 @@
 # ScamShield
 
-ScamShield is a Russian-language, mobile-first helper for spotting common signs of scams in pasted messages, URLs and phone numbers.
+Русскоязычный помощник для выявления признаков цифрового мошенничества в сообщениях, ссылках и телефонных номерах.
 
-## Current free version
+## Архитектура
+- PWA-клиент: единое поле ввода, интерфейс на русском, локальная резервная проверка.
+- AI Worker: Cloudflare Workers AI, модель по умолчанию Qwen 3.8 27B.
+- Детектор контекста: модель рассматривает смысл сообщения целиком; каждое AI-объяснение обязано содержать дословный фрагмент исходного текста.
+- Репутация URL: структурные признаки, официальный список предупреждений Банка России, а также опциональные PhishTank и URLhaus API.
+- Телефоны: официальные экстренные и регуляторные контакты плюс отдельная база жалоб ScamShield на Cloudflare D1. Жалобы пользователей изначально ожидают модерацию.
+- Privacy: текст передаётся в Worker и модель только после настройки AI_API_URL; сообщения не записываются в D1. Номер для внутренней базы хранится как хеш, а не в открытом виде.
 
-- One unified input: paste a message, one URL, one phone number, or a mixture. The browser detects URLs and telephone-number-like strings automatically.
-- A redesigned responsive interface with a transparent shield mark, first-visit install guidance and a welcome screen explaining the product.
-- A local rule-based analyzer with explanations, severity labels, recommended actions and a unique finding count. Repeated rules do not inflate the count.
-- A URL by itself or a phone number by itself is not treated as proof of fraud. They are shown as context where relevant.
-- The content is analyzed in the browser and is not sent to a server.
-- PWA manifest and service worker with a versioned cache.
-- Sample messages are included for quick manual testing.
+## Установка и запуск AI
+1. Разверни Worker по инструкции в `worker/README.md`.
+2. В панели Cloudflare привяжи Workers AI как `AI`.
+3. (Необязательно) Создай D1 базу и привяжи её как `DB`, затем выполни `worker/schema.sql`.
+4. Укажи точный домен сайта в переменной `ALLOWED_ORIGINS`.
+5. В `config.js` задай `AI_API_URL` равным адресу Worker без завершающего слеша.
+6. Перезагрузи сайт. Если Worker недоступен, клиент покажет, что работает только локальная резервная проверка.
 
-## Important limitations
+## Бесплатный тариф
+Cloudflare Workers AI имеет дневную бесплатную квоту 10 000 Neurons. После исчерпания квоты бесплатные AI-вызовы прекращаются до сброса. Это бесплатно в пределах квоты, не безлимитно. Текущие условия проверяй в официальной документации Cloudflare.
 
-- **No neural network is connected in this version.** The analyzer uses local heuristics and can produce false positives or miss new scam patterns.
-- There is no live phishing/domain reputation feed, no phone-number complaint database and no verification of the sender's identity.
-- The result is not a guarantee that a message, website or number is safe or fraudulent.
-- No registration, cloud history, account synchronization or subscription billing is implemented. The welcome screen does not pretend otherwise.
+## Важные ограничения
+- Нет полной общедоступной государственной базы всех мошеннических телефонных номеров России.
+- Список Банка России — это предупреждения об организациях и проектах на финансовом рынке, а не список частных лиц и их телефонных номеров.
+- Произвольные ссылки не открываются автоматически: Worker проверяет их структуру и запрашивает репутационные базы. Это защищает сам сервис от скачивания вредоносного содержимого и SSRF.
+- Отсутствие совпадения в источниках не означает безопасность.
+- Модель не обучена на личных данных пользователя и не гарантирует идеальное обнаружение мошенничества.
+- Номера вызывающих абонентов могут подменяться.
 
-## Next development stage
+## Источники
+- Банк России: https://www.cbr.ru/inside/warning-list/
+- URLhaus: https://urlhaus.abuse.ch/api/
+- PhishTank: https://www.phishtank.org/
+- МЧС России: https://mchs.gov.ru/
+- Банк России, контакты: https://www.cbr.ru/contacts/
 
-1. Add automated test cases for common fraud patterns and benign messages.
-2. Evaluate a free AI inference option and deploy a server-side endpoint without exposing credentials in the browser.
-3. Add live URL and phone reputation sources with clear source/date disclosure.
-4. Only then consider accounts, user-controlled data deletion and subscriptions.
-
-## PWA deployment
-
-The site is static and can be hosted with GitHub Pages. For install prompts to work, serve the site over HTTPS. On iPhone, use Safari's Share menu and "Add to Home Screen"; on Android, use the browser's install or add-to-home-screen command.
+## Security
+Не храни API-ключи в публичных файлах. Используй Worker secrets, ограничь CORS своим доменом, настрой rate limiting и дай пользователю понятное предупреждение о передаче текста внешней AI-модели.
