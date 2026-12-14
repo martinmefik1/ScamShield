@@ -11,6 +11,17 @@ const CONTACTS=[
 ];
 const TITLES={secret_code:"Запрашивают секретный код или пароль",remote_access:"Пытаются получить удалённый доступ",money_transfer:"Требуют перевести деньги",fake_relative:"Возможно, имитируют близкого человека",artificial_urgency:"Создают искусственную срочность",secrecy:"Запрещают проверить информацию",upfront_fee_job:"Требуют предоплату за трудоустройство",unrealistic_income:"Обещают нереалистичный заработок",fake_authority:"Могут выдавать себя за официальную организацию",card_data:"Запрашивают платёжные данные",account_takeover:"Пытаются получить контроль над аккаунтом",prize_fee:"Требуют оплату за получение выигрыша",delivery_fee:"Требуют неожиданную доплату за доставку",other:"Другой подозрительный признак"};
 const SEV=new Set(["Критический","Высокий","Средний","Контекстный","Информационный"]);
+async function authenticatedUser(request,env){
+ const auth=String(request.headers.get("Authorization")||"");
+ const token=auth.match(/^Bearer\s+(.+)$/i)?.[1];
+ if(!token)return{ok:false,status:401,error:"Для проверки войди в аккаунт ScamShield."};
+ if(!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY)return{ok:false,status:503,error:"Авторизация сервера не настроена."};
+ try{
+  const response=await fetch(String(env.SUPABASE_URL).replace(/\/+$/,"")+"/auth/v1/user",{headers:{"apikey":env.SUPABASE_ANON_KEY,"Authorization":"Bearer "+token}});
+  if(!response.ok)return{ok:false,status:401,error:"Сессия недействительна. Войди в аккаунт заново."};
+  const user=await response.json();return user?.id?{ok:true,user}:{ok:false,status:401,error:"Не удалось подтвердить аккаунт."};
+ }catch{return{ok:false,status:503,error:"Не удалось проверить сессию. Попробуй позже."};}
+}
 function cors(req,env){const o=req.headers.get("Origin")||"",a=String(env.ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);return{"Access-Control-Allow-Origin":a.includes(o)?o:"null","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin","Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};}
 function out(x,s,h){return new Response(JSON.stringify(x),{status:s||200,headers:h});}
 function phoneNorm(v){const d=String(v||"").replace(/\D/g,"");if(["112","101","102","103","104","300"].includes(d))return d;if(d.length===11&&d[0]==="8")return"7"+d.slice(1);if(d.length===11&&d[0]==="7")return d;if(d.length===10)return"7"+d;if(d==="88003003000")return d;return"";}
@@ -120,7 +131,7 @@ function calcScore(a){const w={"Критический":38,"Высокий":24,"
 export default{async fetch(request,env){const h=cors(request,env);if(request.method==="OPTIONS")return new Response(null,{headers:h});const u=new URL(request.url);
 if(request.method==="GET"&&u.pathname==="/health")return out({ok:true,service:"ScamShield AI",model:env.MODEL||MODEL,aiReady:Boolean(env.AI),databaseReady:Boolean(env.DB),phoneReputationReady:Boolean(env.WCM_API_KEY),urlhausReady:Boolean(env.URLHAUS_AUTH_KEY),phishTankMode:"anonymous-limited"},200,h);
 if(request.method==="GET"&&u.pathname==="/contacts")return out({country:"RU",contacts:CONTACTS,sources:["https://60.mchs.gov.ru/deyatelnost/press-centr/novosti/5469897","https://www.cbr.ru/contacts/"]},200,h);
-if(request.method!=="POST")return out({error:"Method not allowed"},405,h);let b;try{b=await request.json();}catch{return out({error:"Некорректный JSON"},400,h);}
+if(request.method!=="POST")return out({error:"Method not allowed"},405,h);let b;try{b=await request.json();}catch{return out({error:"Некорректный JSON"},400,h);}const auth=await authenticatedUser(request,env);if(!auth.ok)return out({ok:false,error:auth.error},auth.status,h);
 if(u.pathname==="/phone/report"){if(!env.DB)return out({error:"База жалоб не подключена. Требуется Cloudflare D1."},503,h);if(b.consent!==true)return out({error:"Нужно подтвердить отправку номера в базу жалоб."},400,h);const p=phoneNorm(b.phone),cat=["scam","spam","robocall","other"].includes(b.category)?b.category:"other";if(!p||p.length!==11)return out({error:"Укажи российский номер в формате +7 или 8."},400,h);await env.DB.prepare("INSERT INTO phone_reports (id,phone_hash,last4,category,status,created_at) VALUES (?,?,?,?, 'pending', ?)").bind(crypto.randomUUID(),await hashPhone(p),p.slice(-4),cat,new Date().toISOString()).run();return out({ok:true,status:"pending",message:"Жалоба принята и ожидает модерации. До проверки номер не будет помечен как мошеннический."},202,h);}
 if(u.pathname!=="/analyze")return out({error:"Not found"},404,h);const t=String(b.text||"").trim();if(!t||t.length>8000)return out({error:"Текст пустой или превышает лимит 8 000 символов."},400,h);
 const urls=urlsIn(t),numbers=phonesIn(t),local=rules(t);const[links,phoneResults,ai]=await Promise.all([inspectUrls(urls,env),Promise.all(numbers.map(x=>checkPhone(x,env))),(async()=>{try{return await runAi(t,env);}catch(e){return{_error:String(e.message||e).slice(0,180)};}})()]);
