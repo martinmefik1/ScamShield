@@ -2,5 +2,8 @@ name = "scamshield-ai"
 main = "src/index.js"
 compatibility_date = "2026-12-14"
 
+[vars]
+ALLOWED_ORIGINS = "https://martinmefik1.github.io"
+
 [ai]
 binding = "AI"
