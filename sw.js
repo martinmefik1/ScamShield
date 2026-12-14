@@ -1,5 +1,5 @@
-const CACHE_NAME = 'scamshield-v3';
-const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'scamshield-v4';
+const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './config.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
