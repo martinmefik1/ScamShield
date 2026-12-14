@@ -38,7 +38,8 @@ Without D1, phone checks explicitly report that the ScamShield community databas
 ## Threat-intelligence sources
 - Bank of Russia warning-list API: https://www.cbr.ru/inside/warning-list/ and https://www.cbr.ru/development/warning-list/
 - PhishTank: https://www.phishtank.org/faq.php. Individual URL lookup works without an API key at a lower rate; a free registration key may improve limits. API: https://www.phishtank.org/api_info.php
-- URLhaus: https://urlhaus.abuse.ch/api/. Requires a free Auth-Key. Its community API is under fair-use terms; commercial/for-profit usage may require an enhanced subscription.
+- Russian phone reputation API, КтоМнеЗвонит.РФ: https://xn--b1afgfgmhddf1bj.xn--p1ai/developers. Free access by application and assigned per-minute / per-day limits. Save its key as Worker secret WCM_API_KEY. The score reflects community reports, not a verified finding about the subscriber; low/unknown does not mean safe.
+- URLhaus: https://urlhaus.abuse.ch/api/. Requires an Auth-Key. Its community API is under fair-use terms; commercial/for-profit usage may require an enhanced subscription.
 
 ## Phone reputation
 There is no complete public state database of every scam / spam phone number in Russia. The Bank of Russia warning list concerns organizations and financial-market projects, not private individuals or caller numbers. User reports are stored as hashes and remain pending until manual review. Caller ID can be spoofed.
