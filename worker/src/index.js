@@ -92,9 +92,9 @@ async function checkPhone(raw,env){
   message:confirmed?"Есть жалобы, подтверждённые модератором ScamShield.": "Есть пользовательские жалобы, пока не подтверждённые. Это не доказательство мошенничества."
  };
  if(community.status==="community_score")return{number:raw,...community};
- if(community.status==="not_configured"&&!env.DB)return{
-  number:raw,status:"no_public_database",
-  message:"Нет полной государственной базы всех мошеннических номеров. Репутационная проверка не подключена: нужен бесплатный ключ сервиса КтоМнеЗвонит.РФ или база жалоб ScamShield."
+ if(community.status==="not_configured")return{
+  number:raw,status:env.DB?"community_not_configured":"no_public_database",
+  message:env.DB?"Внутренняя база ScamShield подключена, но по этому номеру нет жалоб. Дополнительный бесплатный сервис репутации КтоМнеЗвонит.РФ ещё не подключён.":"Нет полной государственной базы всех мошеннических номеров. Для проверки репутации нужен бесплатный ключ сервиса КтоМнеЗвонит.РФ или подключённая база жалоб ScamShield."
  };
  return{number:raw,...community};
 }
