@@ -288,8 +288,8 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
    }else if(stage==='login'){
     const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;setUser(data.user);setStatus('Вход выполнен.','success')
    }else if(stage==='verify_signup'||stage==='verify_recovery'){
-    const token=$('authOtp').value.trim();if(!/^\d{6,8}$/.test(token))throw new Error('Введи код из письма (6–8 цифр).');
-    const type=stage==='verify_signup'?'signup':'recovery';const {data,error}=await client.auth.verifyOtp({email:lastEmail||email,token,type});if(error)throw error;
+    const token=$('authOtp').value.trim();if(!/^\d{6}$/.test(token))throw new Error('Введи шестизначный код из письма.');
+    const type=stage==='verify_signup'?'email':'recovery';const {data,error}=await client.auth.verifyOtp({email:lastEmail||email,token,type});if(error)throw error;
     if(type==='signup'){setUser(data.user||data.session?.user);setStatus('Почта подтверждена. Аккаунт активирован.','success')}
     else{stage='new_password';paint();setStatus('Код подтверждён. Теперь задай новый пароль.','success')}
    }else if(stage==='forgot'){
