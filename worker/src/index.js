@@ -15,9 +15,9 @@ async function authenticatedUser(request,env){
  const auth=String(request.headers.get("Authorization")||"");
  const token=auth.match(/^Bearer\s+(.+)$/i)?.[1];
  if(!token)return{ok:false,status:401,error:"Для проверки войди в аккаунт ScamShield."};
- if(!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY)return{ok:false,status:503,error:"Авторизация сервера не настроена."};
+ if(!env.SUPABASE_URL||!env.SUPABASE_PUBLISHABLE_KEY)return{ok:false,status:503,error:"Авторизация сервера не настроена."};
  try{
-  const response=await fetch(String(env.SUPABASE_URL).replace(/\/+$/,"")+"/auth/v1/user",{headers:{"apikey":env.SUPABASE_ANON_KEY,"Authorization":"Bearer "+token}});
+  const response=await fetch(String(env.SUPABASE_URL).replace(/\/+$/,"")+"/auth/v1/user",{headers:{"apikey":env.SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token}});
   if(!response.ok)return{ok:false,status:401,error:"Сессия недействительна. Войди в аккаунт заново."};
   const user=await response.json();return user?.id?{ok:true,user}:{ok:false,status:401,error:"Не удалось подтвердить аккаунт."};
  }catch{return{ok:false,status:503,error:"Не удалось проверить сессию. Попробуй позже."};}
