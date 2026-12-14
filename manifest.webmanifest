@@ -1,1 +1,19 @@
-{"name":"ScamShield — защита от мошенников","short_name":"ScamShield","start_url":"./","scope":"./","display":"standalone","background_color":"#080d18","theme_color":"#080d18","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "ScamShield — твой цифровой щит",
+  "short_name": "ScamShield",
+  "description": "Бесплатная проверка подозрительных сообщений, ссылок и номеров.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
