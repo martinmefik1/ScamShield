@@ -1,7 +1,7 @@
 # ScamShield AI Worker
 
 ## Engine
-Cloudflare Workers AI with the default model @cf/qwen/qwen3.8-27b. The model is combined with deterministic Russian-language scam rules. ScamShield uses a specialized system prompt and regression examples; it does not fine-tune the base model weights. AI findings without a literal quote from the submitted text are discarded.
+Cloudflare Workers AI with the default model @cf/zai-org/glm-4.7-flash. This model is listed among those available on Workers Free and supports multilingual instruction-following and reasoning. The model is combined with deterministic Russian-language scam rules. ScamShield uses a specialized system prompt and regression examples; it does not fine-tune the base model weights. AI findings without a literal quote from the submitted text are discarded.
 
 ## Endpoints
 - GET /health — checks AI and D1 binding.
@@ -13,7 +13,7 @@ Cloudflare Workers AI with the default model @cf/qwen/qwen3.8-27b. The model is 
 The Worker does not open arbitrary user URLs, follow redirects, or download page content. It checks address structure, the Bank of Russia warning-list API, plus PhishTank and optional URLhaus threat-intelligence APIs. This avoids malicious downloads and SSRF. A future isolated browser/sandbox can be added if page-content analysis is required.
 
 ## Free inference allowance
-Cloudflare Workers AI documents a free allocation of 10,000 Neurons per day. Once exceeded on the Free plan, inference requests stop until the daily quota resets. It is not unlimited. Check https://developers.cloudflare.com/workers-ai/platform/pricing/ and https://developers.cloudflare.com/workers-ai/models/.
+Cloudflare Workers AI documents a free allocation of 10,000 Neurons per day. GLM-4.7 Flash is listed among models available on Workers Free. Once exceeded on the Free plan, inference requests stop until the daily quota resets. It is not unlimited. Check https://developers.cloudflare.com/workers-ai/platform/pricing/ and https://developers.cloudflare.com/workers-ai/models/.
 
 ## Deploy from GitHub without installing tools locally
 1. Create a Cloudflare account and open Workers & Pages.
