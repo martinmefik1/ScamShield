@@ -1,4 +1,4 @@
-const MODEL="@cf/qwen/qwen3.8-27b";
+const MODEL="@cf/zai-org/glm-4.7-flash";
 const PHONE_CACHE=new Map();
 const CONTACTS=[
 {number:"112",title:"Единый номер экстренных служб",source:"МЧС России",url:"https://mchs.gov.ru/"},
