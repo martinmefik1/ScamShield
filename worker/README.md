@@ -1,7 +1,7 @@
 # ScamShield AI Worker
 
 ## Engine
-Cloudflare Workers AI with the default model @cf/qwen/qwen3.8-27b. The model is combined with deterministic Russian-language scam rules. AI findings without a literal quote from the submitted text are discarded.
+Cloudflare Workers AI with the default model @cf/qwen/qwen3.8-27b. The model is combined with deterministic Russian-language scam rules. ScamShield uses a specialized system prompt and regression examples; it does not fine-tune the base model weights. AI findings without a literal quote from the submitted text are discarded.
 
 ## Endpoints
 - GET /health — checks AI and D1 binding.
