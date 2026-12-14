@@ -117,6 +117,12 @@ function consolidateFindings(findings,text){
    for(let i=out.length-1;i>=0;i--)if(['urgency','phishing_request','url_words','url_tld'].includes(out[i].key))out.splice(i,1);
   }
  }
+ const has=k=>out.some(x=>x.key===k),remove=keys=>{for(let i=out.length-1;i>=0;i--)if(keys.includes(out[i].key))out.splice(i,1);};
+ if(has('fake_relative'))remove(['money_transfer','secrecy','urgency']);
+ if(has('sms_code'))remove(['fake_authority']);
+ if(has('remote_access'))remove(['account_takeover']);
+ if(has('delivery_fee'))remove(['urgency']);
+ if(has('upfront_fee_job'))remove(['unrealistic_income']);
  return out;
 }
 function plural(n,forms){const a=n%10,b=n%100;return forms[(a===1&&b!==11)?0:(a>=2&&a<=4&&(b<12||b>14))?1:2]}
