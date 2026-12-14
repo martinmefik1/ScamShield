@@ -1,27 +1,41 @@
 # ScamShield
 
-ScamShield is a Russian-language prototype that helps people spot common warning signs in suspicious messages, URLs, and phone numbers.
+ScamShield is a Russian-language prototype for checking suspicious messages, URLs, and phone-number formats.
 
-## Current MVP
+## Current prototype
 
-- Responsive single-page interface for desktop and mobile.
-- Message checks for common social-engineering patterns: urgency, requests for SMS codes or card data, suspicious transfers, remote-access apps, fake prizes, and impersonation.
-- Basic URL structure checks, including HTTP, IP-based hosts, Punycode, unusual subdomains, and suspicious URL patterns.
-- Phone number format checks with clear disclosure that no live reputation database is connected.
-- Explanations and practical safety recommendations.
-- Analysis runs locally in the browser. Text is not sent to a server in this prototype.
+- Responsive dark interface with a new shield identity.
+- Message, URL, and phone tabs.
+- Rule-based checks with human-readable explanations and safety recommendations.
+- Result circle shows the count of threat-level findings, not a confusing score fraction.
+- Distinguishes "no threat indicators found" from "confirmed safe". A clean result is not a safety guarantee.
+- PWA manifest, service worker, and install guidance for iPhone and Android.
+- Welcome screen for visitors who have not signed in. Guest access is session-only.
+- Optional Cloudflare Workers AI backend source in `worker/`.
 
-## Run locally
+## Important: what is and is not live
 
-Open `index.html` in a modern browser. No build step or dependencies are required.
+The static website currently runs the deterministic browser checks. The AI Worker source is prepared but is **not deployed or connected yet**. To activate AI analysis, deploy the Worker in `worker/` and set `SCAMSHIELD_AI_ENDPOINT` in the final script block of `index.html` to the deployed Worker URL.
 
-## Important limitations
+Authentication is also **not connected**. The current account window is an honest placeholder, not a working registration/login system. Do not use it to imply that accounts or cloud history exist.
 
-This is a rule-based prototype, not an antivirus and not a guarantee that a message, URL, or phone number is safe. The current version does not query live threat-intelligence feeds, perform OCR, store accounts or history, or process subscriptions. A low score must never be treated as proof of safety.
+## AI deployment
 
-## Next steps
+See [worker/README.md](worker/README.md). The Worker uses the Cloudflare Workers AI binding and does not expose a model API key in browser code. Before public launch, restrict CORS to the actual website origin, add rate limiting and abuse controls, and publish a clear privacy notice.
 
-1. Add automated tests for the detection rules.
-2. Add server-side API and carefully selected threat-intelligence sources.
-3. Add optional screenshot OCR with explicit consent and data minimization.
-4. Add accounts, history, deletion controls, and subscription billing only after the backend and privacy model are ready.
+## Current limitations
+
+- No real account system, cloud history, or subscription billing.
+- Phone numbers are not checked against a live reputation/complaint database.
+- Links are not checked against live phishing feeds, DNS, redirects, or certificate reputation.
+- AI is inactive until the Worker is deployed and configured.
+- The result is an aid, not a guarantee that a message, URL, or number is safe or fraudulent.
+- Do not send passwords, SMS codes, full card details, or other highly sensitive information to a prototype.
+
+## Roadmap
+
+1. Deploy and test the AI Worker.
+2. Connect real authentication and user-controlled data deletion.
+3. Add live URL/phone threat-intelligence sources.
+4. Add tests for false positives and false negatives.
+5. Add subscription billing only after the backend, privacy model, and account flows are ready.
