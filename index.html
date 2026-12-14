@@ -134,10 +134,18 @@ async function analyze(){
    }));
    findings.splice(0,findings.length,...remote);
    for(const p of (data.phones||[])){
-    if(p.status==='confirmed_reports')findings.push({key:'phone_confirmed_reports',title:'Есть подтверждённые жалобы на номер',description:p.message||'Записи подтверждены модератором ScamShield. Это повод проверить звонок, но не доказательство личности звонившего.',severity:'Средний',action:'Не перезванивай по входящему звонку. Найди официальный контакт организации самостоятельно.'});
-    else if(p.status==='unverified_reports')findings.push({key:'phone_unverified_reports',title:'На номер поступали неподтверждённые жалобы',description:p.message,severity:'Информационный',action:'Не считай жалобы доказательством. Проверь контекст и отправителя.'});
-    else if(p.status==='official_contact')findings.push({key:'phone_official_contact',title:'Номер совпадает с опубликованным официальным контактом',description:p.title+' · источник: '+p.source+'. '+(p.warning||''),severity:'Информационный',action:'Помни, что отображаемый номер звонящего может быть подменён.'});
-    else if(p.status==='no_public_database')findings.push({key:'phone_db_unavailable',title:'Нет доступной базы жалоб на этот номер',description:p.message,severity:'Информационный',action:'Отсутствие жалоб не означает, что номер безопасен.'});
+    const community=p.community||(p.status==='community_score'?p:null);
+    if(community){
+     const level=community.level==='high'?'высокий':community.level==='medium'?'средний':community.level==='low'?'низкий':'не определён';
+     const severity=community.level==='high'?'Высокий':community.level==='medium'?'Средний':'Информационный';
+     const reasons=(community.reasons||[]).map(r=>r.title+': '+r.text).join(' · ');
+     findings.push({key:'community_phone_'+p.number,title:'Репутация номера: '+level+' риск',description:'Сервис КтоМнеЗвонит.РФ: индекс '+community.score+'/100, опубликованных отзывов: '+community.reviews+'. '+(community.note||'')+(reasons?' Причины: '+reasons:'')+' Это пользовательская оценка, а не доказательство личности владельца.',severity,action:'Не принимай решение только по рейтингу. Проверь звонящего через официальный канал.'});
+    }
+    if(p.status==='confirmed_reports')findings.push({key:'phone_confirmed_reports_'+p.number,title:'Есть подтверждённые жалобы в ScamShield',description:p.message||'Записи прошли модерацию. Это повод проверить звонок, но не доказательство личности звонившего.',severity:'Средний',action:'Не перезванивай по входящему звонку. Найди официальный контакт организации самостоятельно.'});
+    else if(p.status==='unverified_reports')findings.push({key:'phone_unverified_reports_'+p.number,title:'На номер поступали неподтверждённые жалобы',description:p.message,severity:'Информационный',action:'Не считай жалобы доказательством. Проверь контекст и отправителя.'});
+    else if(p.status==='official_contact')findings.push({key:'phone_official_contact_'+p.number,title:'Номер совпадает с опубликованным официальным контактом',description:p.title+' · источник: '+p.source+'. '+(p.warning||''),severity:'Информационный',action:'Помни, что отображаемый номер звонящего может быть подменён.'});
+    else if(p.status==='no_public_database'||p.status==='community_not_configured')findings.push({key:'phone_db_unavailable_'+p.number,title:'Репутационная база номера не подключена',description:p.message,severity:'Информационный',action:'Отсутствие совпадений не означает, что номер безопасен.'});
+    else if(p.status==='rate_limited'||p.status==='unavailable'||p.status==='not_in_numbering'||p.status==='not_individual')findings.push({key:'phone_service_status_'+p.number,title:'Не удалось получить полноценную репутацию номера',description:p.message||'Источник телефонной репутации не вернул оценку.',severity:'Информационный',action:'Не считай отсутствие оценки доказательством безопасности.'});
    }
    meta={...data,mode:'remote',aiAvailable:Boolean(data.ai?.available)};
    if(!data.ai?.available)meta.mode='fallback';
