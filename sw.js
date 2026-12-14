@@ -1,35 +1,4 @@
-const CACHE_NAME = 'scamshield-v10';
-const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './config.js'];
-
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key => key.startsWith('scamshield-') && key !== CACHE_NAME)
-        .map(key => caches.delete(key))
-    ))
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      }).catch(() => caches.match('./index.html'));
-    })
-  );
-});
+const CACHE_NAME='scamshield-v11';
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('scamshield-')&&k!==CACHE_NAME)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin)return;e.respondWith((async()=>{const c=await caches.open(CACHE_NAME);try{const res=await fetch(r,{cache:'no-cache'});if(res.ok)await c.put(r,res.clone());return res}catch(err){const saved=await c.match(r);if(saved)return saved;if(r.mode==='navigate'){const home=await c.match(new URL('./',self.registration.scope).href);if(home)return home}return Response.error()}})())});
