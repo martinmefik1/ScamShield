@@ -53,3 +53,22 @@ Supabase Free — хороший вариант для MVP, но это не о�
 - пользователь A не должен читать профиль пользователя B.
 
 ScamShield не гарантирует обнаружение всех видов мошенничества и не заменяет проверку личности отправителя через официальный канал.
+
+
+## Email authentication setup
+
+The frontend now supports:
+- Email + password signup with two matching password fields (minimum 8 characters).
+- Email OTP verification after signup.
+- Password reset by email OTP, followed by two matching new-password fields.
+- Login is required before message analysis.
+
+Supabase Auth dashboard configuration still needs to be completed:
+1. In Authentication → Providers → Email, keep email confirmations enabled.
+2. In Authentication → Email Templates → Confirm signup, use the HTML from `supabase/email-templates/signup.html`. The template must contain `{{ .Token }}` (not only a confirmation link) so the user receives a numeric OTP.
+3. In Authentication → Email Templates → Reset Password, use `supabase/email-templates/recovery.html`, also containing `{{ .Token }}`.
+4. Set the minimum password length to 8 in the Auth password policy settings.
+5. Configure custom SMTP for delivery to arbitrary users. Supabase's built-in SMTP is restricted to pre-authorized team addresses and is not production email delivery.
+6. Set the site's allowed redirect URLs to the GitHub Pages URL.
+
+Do not add a Supabase service-role key to this repository. Only the publishable key belongs in the browser configuration.
