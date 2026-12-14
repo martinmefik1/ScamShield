@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="ScamShield помогает распознавать признаки мошенничества в сообщениях, ссылках и телефонных номерах.">
+<title>ScamShield — защита от мошенников</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#243249;--text:#f3f6fc;--muted:#96a4b9;--blue:#6c8cff;--cyan:#55d6d1;--red:#ff647c;--yellow:#ffc76a;--green:#56d6a0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b2d50 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea,input{font:inherit}button{cursor:pointer}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+header{height:76px;border-bottom:1px solid #ffffff10;display:flex;align-items:center}.nav{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:11px;align-items:center;font-size:19px;font-weight:750;letter-spacing:-.5px}.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#7e9bff,#4d63d9);display:grid;place-items:center;box-shadow:0 6px 24px #536ee855}.logo svg{width:22px}.brand span span{color:#91a9ff}.navright{display:flex;gap:20px;align-items:center;color:var(--muted);font-size:13px}.status{display:flex;gap:7px;align-items:center;padding:7px 11px;border:1px solid var(--line);border-radius:99px;color:#b6c4d8}.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px #56d6a0}
+.hero{text-align:center;padding:66px 0 34px}.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:6px 11px;border:1px solid #607bce55;background:#1a2b4a80;border-radius:99px;color:#a9bbff;font-size:12px;font-weight:650}.hero h1{font-size:clamp(34px,5.5vw,57px);line-height:1.06;letter-spacing:-2.4px;margin:20px 0 14px}.hero h1 em{font-style:normal;color:#8fa8ff}.hero p{max-width:620px;margin:auto;color:var(--muted);font-size:16px}
+main{padding-bottom:80px}.scanner{max-width:820px;margin:0 auto;background:linear-gradient(160deg,#152238,#101827 55%);border:1px solid #34435c;border-radius:22px;padding:22px;box-shadow:0 25px 80px #0006}.tabs{display:flex;gap:7px;padding:5px;background:#0b1321;border:1px solid #26364e;border-radius:13px;margin-bottom:18px}.tab{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 8px;border-radius:9px;font-size:13px;font-weight:650}.tab.active{background:#263b60;color:#fff;box-shadow:inset 0 0 0 1px #5976b9}.fieldlabel{display:flex;justify-content:space-between;gap:10px;color:#dce5f4;font-size:13px;font-weight:650;margin:0 0 9px}.fieldlabel small{color:var(--muted);font-weight:400}.entry{width:100%;min-height:166px;resize:vertical;background:#0a1220;border:1px solid #2a3b55;border-radius:13px;color:var(--text);padding:16px;outline:none;transition:.2s}.entry:focus,.single:focus{border-color:#7794ff;box-shadow:0 0 0 3px #7794ff20}.entry::placeholder,.single::placeholder{color:#65758d}.single{width:100%;height:54px;background:#0a1220;border:1px solid #2a3b55;border-radius:13px;color:var(--text);padding:0 15px;outline:none}.hint{font-size:12px;color:#8493aa;margin:9px 1px 17px}.actions{display:flex;gap:10px;align-items:center}.primary{border:0;border-radius:12px;padding:14px 20px;background:linear-gradient(135deg,#7894ff,#586fe0);color:white;font-weight:750;box-shadow:0 8px 22px #526cdd40;transition:.2s}.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}.secondary{border:1px solid #34445e;background:#17243a;color:#c4d0e2;border-radius:12px;padding:13px 16px}.privacy{margin-left:auto;color:#7f90a8;font-size:11px;display:flex;align-items:center;gap:6px}
+.result{display:none;margin-top:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b1422}.result.show{display:block;animation:rise .25s ease}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.resulttop{display:flex;gap:16px;align-items:center;padding:19px 20px;border-bottom:1px solid var(--line)}.score{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;border:4px solid var(--yellow);color:var(--yellow);flex-shrink:0}.score.high{border-color:var(--red);color:var(--red)}.score.low{border-color:var(--green);color:var(--green)}.resulttop h3{margin:0 0 3px;font-size:17px}.resulttop p{margin:0;color:var(--muted);font-size:13px}.findings{padding:8px 20px 16px}.finding{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #ffffff0b}.finding:last-child{border:0}.findingicon{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#332c20;color:var(--yellow);flex-shrink:0}.finding strong{font-size:13px;display:block}.finding p{font-size:12px;color:var(--muted);margin:3px 0 0}.recommend{margin:0 20px 18px;padding:13px 14px;border-radius:11px;background:#142b2b;border:1px solid #28504c;color:#b8e7d9;font-size:12px}.recommend b{display:block;color:#d8fff0;margin-bottom:3px}.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.below{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;max-width:820px;margin:18px auto 0}.feature{padding:17px;border:1px solid #243249;background:#101827a8;border-radius:15px}.featureicon{width:34px;height:34px;border-radius:10px;background:#1b2a45;color:#9cb1ff;display:grid;place-items:center;margin-bottom:12px}.feature h3{font-size:13px;margin:0 0 5px}.feature p{font-size:12px;color:var(--muted);margin:0}
+.disclaimer{max-width:820px;margin:22px auto 0;text-align:center;color:#77869b;font-size:11px;line-height:1.6}footer{border-top:1px solid #ffffff10;padding:22px 0;color:#718097;font-size:12px}.foot{display:flex;justify-content:space-between;gap:15px}
+@media(max-width:640px){.wrap{width:min(100% - 26px,1120px)}header{height:65px}.navright .status{display:none}.hero{padding:48px 0 26px}.hero h1{letter-spacing:-1.5px}.hero p{font-size:14px}.scanner{padding:13px;border-radius:17px}.tabs{gap:3px}.tab{font-size:11px;padding:10px 3px}.entry{min-height:150px}.actions{flex-wrap:wrap}.primary{flex:1}.privacy{width:100%;justify-content:center;margin:3px 0 0}.below{grid-template-columns:1fr;gap:9px}.feature{display:flex;gap:12px;align-items:flex-start}.featureicon{flex-shrink:0;margin:0}.foot{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20 6v5.4c0 5.2-3.5 8.5-8 10.2-4.5-1.7-8-5-8-10.2V6l8-3.2Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div><span>Scam<span>Shield</span></span></div><div class="navright"><span>Проверка цифровых угроз</span><div class="status"><i class="dot"></i> Демоверсия работает</div></div></div></header>
+<section class="hero wrap"><div class="eyebrow">● Цифровая безопасность без сложностей</div><h1>Не дай мошенникам<br><em>добраться до тебя</em></h1><p>Проверь подозрительное сообщение, ссылку или номер телефона. Получи разбор тревожных признаков и понятные рекомендации.</p></section>
+<main class="wrap"><section class="scanner" aria-label="Проверка на мошенничество">
+<div class="tabs" role="tablist"><button class="tab active" data-type="message" role="tab" aria-selected="true">Сообщение</button><button class="tab" data-type="link" role="tab" aria-selected="false">Ссылка</button><button class="tab" data-type="phone" role="tab" aria-selected="false">Телефон</button></div>
+<label class="fieldlabel" for="entry"><span id="fieldTitle">Вставь текст сообщения</span><small id="counter">0 символов</small></label>
+<textarea id="entry" class="entry" placeholder="Например: «Ваш аккаунт заблокирован. Срочно перейдите по ссылке и подтвердите данные карты...»"></textarea>
+<div class="hint" id="hint">Можно вставить SMS, сообщение из мессенджера или текст электронного письма.</div>
+<div class="actions"><button class="primary" id="check">Проверить на угрозы <span aria-hidden="true">→</span></button><button class="secondary" id="clear">Очистить</button><span class="privacy">⌑ Текст анализируется в браузере</span></div>
+<section class="result" id="result" aria-live="polite"><div class="resulttop"><div class="score" id="score">0</div><div><h3 id="resultTitle">Результат проверки</h3><p id="resultDesc"></p></div></div><div class="findings" id="findings"></div><div class="recommend" id="recommend"></div></section>
+</section>
+<section class="below"><article class="feature"><div class="featureicon">⌕</div><div><h3>Понятный разбор</h3><p>Показываем конкретные признаки, а не просто пугающую оценку.</p></div></article><article class="feature"><div class="featureicon">◇</div><div><h3>Без передачи текста</h3><p>В этой демоверсии проверка выполняется прямо в браузере.</p></div></article><article class="feature"><div class="featureicon">↗</div><div><h3>Что делать дальше</h3><p>Практические шаги, если сообщение выглядит подозрительно.</p></div></article></section>
+<p class="disclaimer">ScamShield помогает выявлять распространённые признаки мошенничества, но не гарантирует обнаружение всех угроз. Результат автоматической проверки не является подтверждением безопасности или мошенничества.</p></main>
+<footer><div class="wrap foot"><span>© 2026 ScamShield. Защита начинается с внимательности.</span><span>Первая версия · Проверка выполняется локально</span></div></footer>
+<script>
+const input=document.getElementById('entry'),counter=document.getElementById('counter'),tabs=[...document.querySelectorAll('.tab')],result=document.getElementById('result');
+let type='message';
+const config={
+ message:{title:'Вставь текст сообщения',placeholder:'Например: «Ваш аккаунт заблокирован. Срочно перейдите по ссылке и подтвердите данные карты...»',hint:'Можно вставить SMS, сообщение из мессенджера или текст электронного письма.'},
+ link:{title:'Вставь подозрительную ссылку',placeholder:'https://example.com или просто домен сайта',hint:'Не открывай ссылку для проверки. Просто скопируй её сюда.'},
+ phone:{title:'Введи номер телефона',placeholder:'+7 900 123-45-67',hint:'Введи номер целиком, включая код страны или региона.'}
+};
+tabs.forEach(t=>t.addEventListener('click',()=>{type=t.dataset.type;tabs.forEach(x=>{x.classList.toggle('active',x===t);x.setAttribute('aria-selected',String(x===t))});document.getElementById('fieldTitle').textContent=config[type].title;input.placeholder=config[type].placeholder;document.getElementById('hint').textContent=config[type].hint;input.value='';counter.textContent='0 символов';result.classList.remove('show')}));
+input.addEventListener('input',()=>counter.textContent=input.value.length+' символов');
+document.getElementById('clear').addEventListener('click',()=>{input.value='';counter.textContent='0 символов';result.classList.remove('show');input.focus()});
+function analyzeMessage(v){let f=[],s=0;const add=(n,d,p)=>{f.push({n,d});s+=p};
+const rules=[
+[/срочно|немедленно|прямо сейчас|в течение \d+ минут|последн(ий|ее) предупреждени/i,'Создают искусственную срочность','Мошенники торопят, чтобы человек не успел спокойно проверить информацию.',18],
+[/код из смс|код подтверждения|одноразовый код|назовите код|сообщите код/i,'Запрашивают код подтверждения','Коды из SMS и push-уведомлений нельзя сообщать другим людям, даже если они представляются сотрудниками банка.',32],
+[/номер карты|данные карты|cvv|cvc|cvc2|пин-код|пароль от банка/i,'Запрашивают платёжные или секретные данные','Передача таких данных посторонним может дать доступ к деньгам или аккаунту.',30],
+[/перейдите по ссылке|нажмите на ссылку|подтвердите аккаунт|подтвердите личность/i,'Подталкивают перейти по ссылке','Проверь адрес сайта самостоятельно через официальный сайт или приложение организации.',15],
+[/вы выиграли|получили приз|гарантированный доход|легкий заработок|лёгкий заработок|инвестиции без риска/i,'Обещают лёгкую выгоду','Гарантированный доход и неожиданные призы часто используют как приманку.',18],
+[/служба безопасности|сотрудник банка|полици[яи]|следователь|фсб|центробанк/i,'Ссылаются на авторитетную организацию','Название банка или ведомства само по себе не подтверждает личность собеседника.',12],
+[/переведите деньги|безопасный сч[её]т|оплатите комиссию|верните ошибочный перевод/i,'Просят перевести деньги','Перевод на «безопасный счёт» или оплата неожиданной комиссии являются серьёзными тревожными признаками.',35],
+[/скачайте приложение|установите приложение|программа удаленного доступа|удаленного доступа|anydesk|rustdesk|teamviewer/i,'Предлагают установить приложение удалённого доступа','Не устанавливай такие приложения по просьбе незнакомцев и не предоставляй доступ к экрану.',30],
+[/ваш аккаунт заблокирован|карта заблокирована|подозрительная операция|доступ будет ограничен/i,'Пугают блокировкой аккаунта или карты','Так могут вынуждать перейти по поддельной ссылке или раскрыть данные.',15]
+];
+rules.forEach(([re,n,d,p])=>{if(re.test(v))add(n,d,p)});
+if((v.match(/https?:\/\//gi)||[]).length>0)add('В сообщении есть ссылка','Ссылка требует отдельной проверки домена. Не переходи по ней, если не уверен в отправителе.',8);
+if(f.length===0)add('Явных типичных признаков не найдено','Это не доказывает безопасность сообщения. Проверь отправителя и контекст через независимый официальный канал.',0);
+return {f,s:Math.min(98,s)}}
+function analyzeLink(v){let f=[],s=0;const add=(n,d,p)=>{f.push({n,d});s+=p};let u;
+try{u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v)}catch(e){return {s:0,f:[{n:'Не удалось распознать адрес',d:'Проверь, что ссылка или домен введены полностью и без лишних символов.'}]}}
+const host=u.hostname.toLowerCase(),parts=host.split('.');
+if(u.protocol!=='https:')add('Нет защищённого HTTPS-соединения','Сайт использует HTTP. Это не доказывает мошенничество, но соединение не защищено шифрованием.',12);
+if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host))add('В адресе используется IP вместо домена','Для финансовых и государственных сервисов это нетипично и требует особой осторожности.',25);
+if(host.includes('xn--'))add('В адресе есть Punycode','Некоторые похожие символы могут маскировать настоящий домен. Сверь адрес посимвольно.',22);
+if(parts.length>=5)add('Необычно длинный поддомен','Сложная структура адреса может маскировать настоящий домен.',10);
+if(host.includes('login')||host.includes('verify')||host.includes('secure')||host.includes('support'))add('В домене есть слова, имитирующие официальный сервис','Такие слова часто используют в приманках. Проверяй основной домен, а не название в начале адреса.',10);
+if(/\.(zip|mov|click|top|xyz|work)$/i.test(host))add('Используется доменная зона, требующая дополнительной проверки','Некоторые доменные зоны часто встречаются в нежелательных рассылках, но сами по себе не доказывают обман.',8);
+if(u.username||u.password)add('В адрес встроены данные перед символом @','Такой приём может скрывать настоящий адрес сайта.',28);
+if(/[а-яё]/i.test(v))add('В адресе есть кириллические символы','Проверь, не подменяет ли похожая кириллическая буква латинскую.',12);
+if(f.length===0)add('Явных технических аномалий не найдено','Эта проверка не сверяет сайт с актуальными базами фишинга и не подтверждает его безопасность.',0);
+return {s:Math.min(98,s),f}}
+function analyzePhone(v){let f=[],s=0;const digits=v.replace(/\D/g,'');const add=(n,d,p)=>{f.push({n,d});s+=p};
+if(digits.length<7||digits.length>15)return {s:0,f:[{n:'Проверь формат номера',d:'Укажи номер с кодом страны. Допустимая длина международного номера обычно составляет 7–15 цифр.'}]};
+if(/^\+?0+$/.test(v.replace(/[\s()-]/g,'')))add('Номер выглядит некорректно','Проверь цифры и код страны.',10);
+if(/^\+?7/.test(v)||/^8/.test(v)){if(digits.length!==11)add('Необычная длина российского номера','Для российских номеров обычно используется 11 цифр с кодом страны 7 или 8.',12)}
+add('Нет доступа к актуальной базе жалоб','В этой версии нельзя подтвердить, кто владеет номером и поступали ли на него жалобы.',0);
+return {s:Math.min(98,s),f}}
+document.getElementById('check').addEventListener('click',()=>{const v=input.value.trim();if(!v){input.focus();input.style.borderColor='var(--red)';setTimeout(()=>input.style.borderColor='',900);return}
+let r=type==='message'?analyzeMessage(v):type==='link'?analyzeLink(v):analyzePhone(v);
+const level=r.s>=45?'high':r.s<15?'low':'';const title=r.s>=45?'Высокий уровень тревоги':r.s>=15?'Есть подозрительные признаки':'Мало обнаруженных признаков';const desc=r.s>=45?'Найдено несколько серьёзных сигналов. Не выполняй просьбы из этого сообщения.':r.s>=15?'Есть детали, которые стоит проверить до любых действий.':'Автоматическая проверка не выявила выраженных сигналов, но это не гарантия безопасности.';
+const score=document.getElementById('score');score.className='score '+level;score.textContent=r.s+'/';document.getElementById('resultTitle').textContent=title;document.getElementById('resultDesc').textContent=desc;
+document.getElementById('findings').innerHTML=r.f.map(x=>'<div class="finding"><div class="findingicon">!</div><div><strong>'+escapeHtml(x.n)+'</strong><p>'+escapeHtml(x.d)+'</p></div></div>').join('');
+document.getElementById('recommend').innerHTML='<b>Что делать</b>'+ (r.s>=45?'Не переходи по ссылкам, не сообщай коды и данные карты, не переводи деньги. Свяжись с организацией по номеру с её официального сайта.':r.s>=15?'Не спеши. Проверь отправителя через независимый канал и не раскрывай личные или платёжные данные.':'Не сообщай секретные данные и проверяй важные просьбы через официальный канал связи.');
+result.classList.add('show');result.scrollIntoView({behavior:'smooth',block:'nearest'})});
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script>
+</body></html>
