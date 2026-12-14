@@ -1,4 +1,4 @@
-const CACHE_NAME='scamshield-v11';
+const CACHE_NAME='scamshield-v12';
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('scamshield-')&&k!==CACHE_NAME)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin)return;e.respondWith((async()=>{const c=await caches.open(CACHE_NAME);try{const res=await fetch(r,{cache:'no-cache'});if(res.ok)await c.put(r,res.clone());return res}catch(err){const saved=await c.match(r);if(saved)return saved;if(r.mode==='navigate'){const home=await c.match(new URL('./',self.registration.scope).href);if(home)return home}return Response.error()}})())});
