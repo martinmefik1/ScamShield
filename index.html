@@ -118,11 +118,7 @@ async function analyze(){
     description:(f.evidence?'Фрагмент сообщения: «'+f.evidence+'». ':'')+(f.description||''),
     severity:f.severity||'Контекстный',action:f.action||'Проверь информацию через официальный канал.'
    }));
-   const seen=new Set(findings.map(f=>String(f.key||f.title).toLowerCase()));
-   for(const f of remote){
-    const k=String(f.key||f.title).toLowerCase();
-    if(!seen.has(k)&&!findings.some(x=>String(x.title||'').toLowerCase()===String(f.title||'').toLowerCase())){findings.push(f);seen.add(k)}
-   }
+   findings.splice(0,findings.length,...remote);
    for(const p of (data.phones||[])){
     if(p.status==='confirmed_reports')findings.push({key:'phone_confirmed_reports',title:'Есть подтверждённые жалобы на номер',description:p.message||'Записи подтверждены модератором ScamShield. Это повод проверить звонок, но не доказательство личности звонившего.',severity:'Средний',action:'Не перезванивай по входящему звонку. Найди официальный контакт организации самостоятельно.'});
     else if(p.status==='unverified_reports')findings.push({key:'phone_unverified_reports',title:'На номер поступали неподтверждённые жалобы',description:p.message,severity:'Информационный',action:'Не считай жалобы доказательством. Проверь контекст и отправителя.'});
