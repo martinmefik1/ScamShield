@@ -216,7 +216,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
   <button class="auth-switch" id="authResend" type="button" hidden>Отправить код повторно</button>
   <button class="auth-switch" id="authForgot" type="button">Забыли пароль?</button>
   <button class="auth-switch" id="authSwitch" type="button">Уже есть аккаунт? Войти</button>
-  <div class="modal-footnote">Если письмо не пришло, проверь папку «Спам», «Промоакции» и правильность адреса. Никому не сообщай код подтверждения.</div>
+  <div class="modal-footnote">Если письмо не пришло, обязательно проверь папку «Спам», «Промоакции» и правильность адреса. Никому не сообщай код подтверждения.</div>
  </div>
 </div>
 <style>
@@ -230,7 +230,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
  let stage='signup',client=null,user=null,lastEmail='',busy=false;
  const cfg=window.SCAMSHIELD_CONFIG||{};
  const setStatus=(message,type='')=>{status.textContent=message;status.className='auth-status '+type};
- const toggle=(id,on)=>$(id).hidden=!on;
+ const toggle=(id,on)=>{const el=$(id);el.hidden=!on;el.querySelectorAll('input').forEach(input=>input.disabled=!on)};
  function paint(){
   const titles={signup:'Создай аккаунт',login:'С возвращением',verify_signup:'Подтверди почту',forgot:'Восстановление пароля',verify_recovery:'Проверь почту',new_password:'Новый пароль'};
   const leads={signup:'Укажи почту и придумай пароль. Для доступа к проверке нужно подтвердить адрес электронной почты.',login:'Войди в ScamShield, чтобы продолжить проверку.',verify_signup:'Мы отправили одноразовый код на указанную почту. Введи его ниже.',forgot:'Укажи почту, привязанную к аккаунту. Мы отправим код для сброса пароля.',verify_recovery:'Введи код из письма, чтобы подтвердить восстановление аккаунта.',new_password:'Придумай новый пароль и повтори его для проверки.'};
@@ -253,7 +253,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
  function show(){if(!user)overlay.classList.remove('hidden')}
  window.openScamShieldAuth=show;
  function setUser(next){
-  user=next;$('checkBtn').disabled=!user;
+  user=next?.email_confirmed_at && !['verify_recovery','new_password'].includes(stage)?next:null;$('checkBtn').disabled=!user;
   if(user){
    overlay.classList.add('hidden');let pill=$('accountPill');
    if(!pill){pill=document.createElement('div');pill.id='accountPill';pill.className='account-pill';document.querySelector('.top-actions').appendChild(pill)}
@@ -290,16 +290,16 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
    }else if(stage==='verify_signup'||stage==='verify_recovery'){
     const token=$('authOtp').value.trim();if(!/^\d{6}$/.test(token))throw new Error('Введи шестизначный код из письма.');
     const type=stage==='verify_signup'?'email':'recovery';const {data,error}=await client.auth.verifyOtp({email:lastEmail||email,token,type});if(error)throw error;
-    if(type==='signup'){setUser(data.user||data.session?.user);setStatus('Почта подтверждена. Аккаунт активирован.','success')}
+    if(type==='email'){setUser(data.user||data.session?.user);setStatus('Почта подтверждена. Аккаунт активирован.','success')}
     else{stage='new_password';paint();setStatus('Код подтверждён. Теперь задай новый пароль.','success')}
    }else if(stage==='forgot'){
-    lastEmail=email;const {error}=await client.auth.resetPasswordForEmail(email);if(error)throw error;stage='verify_recovery';paint();setStatus('Код для сброса отправлен на '+email+'. Проверь также папку «Спам».','success')
+    lastEmail=email;const {error}=await client.auth.resetPasswordForEmail(email);if(error)throw error;stage='verify_recovery';paint();setStatus('Код для сброса отправлен на '+email+'. Обязательно проверь папку «Спам».','success')
    }else if(stage==='new_password'){
     const a=$('authNewPassword').value,b=$('authNewPasswordConfirm').value;
     if(a.length<8)throw new Error('Новый пароль должен содержать минимум 8 символов.');
     if(a!==b)throw new Error('Новые пароли не совпадают.');
     const {data,error}=await client.auth.updateUser({password:a});if(error)throw error;
-    setUser(data.user);stage='login';paint();setStatus('Пароль успешно изменён. Теперь войди с новым паролем.','success')
+    await client.auth.signOut();stage='login';setUser(null);show();paint();setStatus('Пароль успешно изменён. Теперь войди с новым паролем.','success')
    }
   }catch(err){setStatus(err.message||'Не удалось выполнить операцию.','error')}
   finally{busy=false;submit.disabled=false}
